@@ -767,25 +767,10 @@ func (e *Engine) tryIncrementalJSONL(
 		}
 	}
 
-	// Claude-only: an empty stored preview means no real user prompt
-	// has been parsed yet (a session that starts with injected IDE
-	// context, a continuation record, /clear, or /effort). When this
-	// chunk carries the first real prompt, fall back to a full parse
-	// so first_message is re-derived from the whole file. Chunks
-	// without one — streamed assistant work after an auto-compact
-	// continuation, or more injected IDE context — stay incremental
-	// so per-event work is bounded by the appended bytes rather than
-	// the transcript size.
-	//
-	// Other agents can legitimately have an empty first_message
-	// alongside real user rows — for example Codex inserts orphan
-	// subagent notifications as Role=user messages that bypass
-	// firstMessage — so this fall-through is gated on Claude. Usage-only
-	// archives deliberately discard every preview; their incremental
-	// automation classifier consumes the raw appended rows instead.
+	// Reparse when the first title arrives; usage-only archives discard previews.
 	if !e.db.ArchiveContent().UsageOnly() &&
-		agent == parser.AgentClaude && inc.FirstMessage == "" &&
-		chunkHasRealUserPrompt(newMsgs) {
+		(agent == parser.AgentClaude || isCodexFormatAgent(agent)) && inc.FirstMessage == "" &&
+		chunkHasRealUserPrompt(agent, newMsgs) {
 		log.Printf(
 			"incremental %s %s: first real user prompt after "+
 				"empty preview, full parse",
@@ -916,7 +901,7 @@ func (e *Engine) tryClaudeSplitSuffixUpdate(
 		len(toolCallUpdates) > 0 || len(messageUsageUpdates) > 0 {
 		return nil, nil
 	}
-	if inc.FirstMessage == "" && chunkHasRealUserPrompt(suffix) {
+	if inc.FirstMessage == "" && chunkHasRealUserPrompt(file.Agent, suffix) {
 		return nil, nil
 	}
 	return &incrementalUpdate{
