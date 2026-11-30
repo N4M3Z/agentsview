@@ -727,7 +727,8 @@ CREATE INDEX IF NOT EXISTS idx_provider_freshness_updated_at
 // description fields when the transcript has no title of its own. Re-parse
 // Claude sources in place; source and session identities are unchanged.)
 // (197: capture repository touches for Claude and Codex sessions.)
-// (198: remove leading control wrappers from Codex-format session titles.
+// (198: remove leading control wrappers and injected text from imported Codex
+// session titles.
 // Re-parse Codex, TraeX, Augure Code, and Open Interpreter sources in place;
 // source and session identities are unchanged.)
 const dataVersion = 198
