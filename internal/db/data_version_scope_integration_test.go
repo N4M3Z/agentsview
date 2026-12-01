@@ -2730,7 +2730,7 @@ func TestClaudeSubagentContinuationSiblingMetaRefresh(t *testing.T) {
 }
 
 func TestCodexSlashCommandUpgradeRetitlesInPlace(t *testing.T) {
-	scope := db.ScopedDataVersionProviders(196, 197)
+	scope := db.ScopedDataVersionProviders(197, 198)
 	assert.ElementsMatch(t,
 		[]parser.AgentType{parser.AgentCodex, parser.AgentTraeX, parser.AgentAugureCode, parser.AgentInterpreter},
 		scope)
